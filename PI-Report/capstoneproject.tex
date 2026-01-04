@@ -1,0 +1,741 @@
+\documentclass[10pt]{article}
+\usepackage[left=4cm,right=4cm]{geometry}
+\usepackage{url}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{indentfirst}
+\usepackage{pgfgantt}
+\usepackage{float}
+\graphicspath{ {./figures/} }
+\setlength{\headsep}{-0.4cm}
+\setlength{\textheight}{21cm}
+
+\begin{document}
+
+\begin{titlepage}
+	\begin{center}
+		\vspace*{1cm}
+		
+    {\fontsize{17}{16}\selectfont \textbf{StockTree}}
+     
+		
+		\vspace{0.5cm}
+		Capstone Project Final Report
+		
+		\vspace{1.5cm}
+		
+		\textbf{Gonçalo Moreira}\\
+		\textbf{Micaela Albino}\\ %se aplicavel
+		\textbf{Pedro Oliveira}\\ %se aplicavel
+		\textbf{Rui Borges}\\ %se aplicavel
+		
+				\vfill
+		
+		\includegraphics[width=0.4\textwidth]{UPORTO_fundotransparente}
+		
+		\vfill
+		
+	
+		
+		Bachelor of Informatics and Computing Engineering
+		
+		\vspace{0.8cm}
+		
+		
+		\textbf{Tutor at U.Porto}: Bruno Lima\\
+		\textbf{Proponent}: Filipe Sousa \\ %Se diferente do tutor
+
+\vspace{0.4cm}
+		27/06/2025
+		
+	\end{center}
+\end{titlepage}
+
+
+\thispagestyle{empty} 
+\clearpage
+
+\thispagestyle{empty}
+\tableofcontents
+
+ \clearpage
+ 
+\section{Introduction}
+
+
+	
+	\subsection{Context and Motivation}
+
+	This report presents an overview of the StockTree project, developed by a team of students from the Bachelor's Degree in Informatics and
+	Computing Engineering at the University of Porto under the scope of the “Capstone Project” curricular unit, in collaboration with the Fraunhofer Portugal
+	Research Center for Assistive Information and Communication Solutions (AICOS). The purpose of this report is to detail the project's methodology, 
+	development process, technical implementation, and final results, while also discussing lessons learned and future improvement opportunities. 
+	The project was developed in a professional laboratory setting, allowing the team to engage directly with industry practices and needs, 
+	bridging the gap between academic knowledge and practical application.
+	
+	The central problem addressed by this project was the difficulty in efficiently locating physical stock items in a warehouse, traditionally even if the location of each item
+	is documented the correspondence to its physical location is not clear, for example, an item located as "Cabinet 33" may not be easily identifiable in a large warehouse,
+	especially if the cabinet is not clearly marked or if the user is unfamiliar with the layout wich is of special importance for an ambient like the Fraunhofer lab where 
+	the project was developed since its common for people without familiarity with the lab to need to use items stored there.
+	
+	Under this particular context the Fraunhofer lab uses InvenTree~\cite{inventree} to manage its stock, a digital open source inventory management system that allows users to 
+	track and manage items storage. There is however no connection between the Inventree system and the physical storage locations, which means that users have to rely on their
+	memory or physical labels to find items, leading to inefficiencies and potential errors in item retrieval.
+	
+	Furthermore, the InvenTree system is only available on a specific computer, which limits accessibility for users who need to quickly find items without having to repeatedly 
+	visit that computer. This can be particularly inconvenient in a busy lab environment where time is of the essence and users may need to access item information on the go.
+
+	%To solve this issue, our team designed and implemented a solution that integrates InvenTree with WLED-controlled LED strips. This system enables visual location of items on the
+	%shelves by lighting up the corresponding LED range. Furthermore, we developed a companion mobile application that reads QR codes attached to stock items, displays item data, 
+	%and allows users to trigger the LED location mechanism remotely.
+	
+	This project was motivated by the opportunity to create a tangible and impactful enhancement to warehouse workflows. It allowed the team to explore hardware and software 
+	integration, IoT control, and user-centered mobile development, while addressing a concrete logistical problem in an industry setting.
+
+	
+	
+\subsection{Objectives and Expected Results}
+
+	The main goal of this project was to improve the integration between digital representation of InvenTree and the physical storage organization at Fraunhofer.
+	To achieve this, we established the following objectives:
+
+	\begin{enumerate}
+		\item \textbf{Improve the connection between InvenTree and physical item locations.} \label{obj:ease_locating}
+		\begin{description}
+			\item \textit{Expected result:} Users will be able to quickly locate the physical storage location of an item found in InvenTree.
+		\end{description}
+
+		\item \textbf{Provide easier access to inventory data without depending on a specific computer.} \label{obj:ease_access}
+		\begin{description}
+			\item \textit{Expected result:} Users will be able to consult item information using a more accessible platform, reducing the need to go to the central InvenTree station.
+		\end{description}
+
+		\item \textbf{Enable stock management from any location.} \label{obj:remote_stock_management}
+		\begin{description}
+			\item \textit{Expected result:} Users will be able to update and manage item quantities remotely, minimizing disruptions and improving efficiency.
+		\end{description}
+	\end{enumerate}
+	
+\subsection{Report Structure}
+
+	Besides the present introduction, the present report is structured into the following 4 sections:
+
+	In the \textbf{Methodology Used and Main Activities Developed} section we describe the approach adopted to carry out the project. This section includes a discussion of 
+	the stakeholders involved, the responsibilities of each group member, and an overview of the timeline of activities. Key milestones, such as meetings with the client 
+	and intermediate deliverables, are also highlighted.
+
+	In the \textbf{Solution Development}, we present a detailed account of the project’s technical implementation. We begin by identifying the requirements provided by 
+	the stakeholders and outlining their expectations. We then describe the system architecture, including the main components and how they interact. The technologies and tools
+	used throughout the project are also discussed. Finally, we detail the specific solutions developed to meet the requirements, illustrating practical examples of their
+	application.
+
+	In the \textbf{Validation} section, we describe the validation and testing processes used to ensure the quality and functionality of the solution.
+
+	In the \textbf{Conclusions}, we summarize the results achieved, reflect on the individual contributions of each team member, and discuss the lessons learned during the project. 
+	This section also addresses possible improvements and suggestions for future developments.
+
+	
+	
+
+
+\section{Methodology Used and Main Activities Developed}
+
+\subsection{Methodology Used}
+
+The project followed an iterative and incremental development methodology, structured around a series of sprints. Each sprint lasted approximately two weeks and began with a planning session to define objectives and deliverables. Regular weekly meetings were held with both the client and the internal team to review progress, discuss challenges, and adjust priorities as needed. This approach allowed us to incorporate continuous feedback from stakeholders, quickly adapt to new requirements, and ensure alignment with project goals throughout the development process. Iterative and incremental development is widely recognized for its ability to manage changing requirements and reduce project risk~\cite{boehm1988spiral}. We used collaborative tools such as GitHub~\cite{GitHub} for version control and task management, which facilitated effective teamwork, code review, and documentation. This agile methodology enabled us to deliver a robust and user-centered solution, while maintaining flexibility to address any issues or changes that arose during the project.
+	
+\subsection{Stakeholders, roles and responsibilities} % TODO feedback "Tem algum board do git que possam partilhar aqui a imagem?" (suponho que não)
+
+	% Identificar a equipa de projeto, stakeholders e outros invernientes com os quais existiu interação;
+	%	no caso de trabalho em grupo, clarificar os papéis e responsabilidades de cada elemento do grupo.	
+	In this section we present a list of the project stakeholders and its contributions to the project.
+
+	\begin{description}
+	\item[\textbf{Product Owners:}] Filipe Sousa (as representative of Fraunhofer).
+	\item[\textbf{Product Manager:}] Miguel Campos.
+	\item[\textbf{Developer:}] Gonçalo Moreira - responsible for mobile app development.
+	\item[\textbf{Developer:}] Micaela Albino - responsible for mobile app development.
+	\item[\textbf{Developer:}] Pedro Oliveira - responsible for Inkplate programming and app integration.
+	\item[\textbf{Developer:}] Rui Borges - responsible for Inventree location plugin development.
+	\end{description}
+
+
+\subsection{Developed Activities}
+
+We adopted an iterative development process throughout the duration of the project, allowing for continuous feedback, refinement, and alignment with stakeholder expectations.
+This approach was structured into distinct phases, each building upon the previous one, and included regular checkpoints such as meetings with the client and internal presentations.
+These iterations enabled us to validate the solution progressively and adjust to any new insights or requirements. The Gantt diagram below (Figure \ref{fig:gantt-chart}) outlines the main activities and 
+deliverables scheduled over the project timeline, providing a visual overview of the project’s evolution and key milestones.
+
+	\begin{figure}[!htb]
+		\begin{center}
+		
+		\begin{ganttchart}[y unit title=0.4cm,
+		y unit chart=0.8cm,
+		vgrid,hgrid, 
+		title label anchor/.style={below=-1.6ex},
+		title left shift=.05,
+		title right shift=-.05,
+		title height=1,
+		progress label text={},
+		bar height=0.7,
+		group right shift=0,
+		group top shift=.6,
+		group height=.3]{1}{20}
+		%labels
+		\gantttitle{Month}{20} \\
+		\gantttitle{February}{4} 
+		\gantttitle{March}{4} 
+		\gantttitle{April}{4} 
+		\gantttitle{May}{4} 
+		\gantttitle{June}{4} \\
+		%tasks
+		\ganttbar{Sprint 0}{1}{2} \\
+		\ganttbar{Sprint 1}{3}{5} \\
+		\ganttbar{Sprint 2}{7}{11} \\
+		\ganttbar{Sprint 3}{12}{15} \\
+		\ganttbar{Sprint 4}{16}{18} \\
+		\ganttbar{Sprint 5}{19}{20} 
+
+
+		\end{ganttchart}
+		\end{center}
+		\caption{Gantt Chart}
+		\label{fig:gantt-chart}
+	\end{figure}
+
+	Throughout the project, each sprint focused on a specific set of objectives, following an iterative and incremental approach.
+	%TODO refactor this to "detalhar melhor o que foi feito. Podem incluir correção de bugs do sprint anterio".
+	\subsubsection{Sprint 0}
+		Sprint 0 served as the foundation for the entire project. 
+		During this phase, we engaged in meetings with stakeholders from Fraunhofer AICOS to understand the needs and expectations related to inventory visibility and physical item location in warehouse settings. 
+		We performed a thorough analysis of InvenTree, the open-source inventory management system used in the lab, to evaluate its plugin architecture and extensibility. 
+		Additionally, we defined the project's goals, deliverables, and success criteria, and outlined the timeline and sprint structure that would guide our development process. 
+		This sprint concluded with the approval of the project proposal and high-level architecture.
+	\subsubsection{Sprint 1}
+		In Sprint 1, we focused on selecting the most appropriate hardware and software stack to meet the identified requirements. We explored LED control technologies and settled on WLED, an open-source platform that supports network-controlled LED strips. 
+		We evaluated its REST API and UDP protocol for integration feasibility. 
+		On the hardware side, we searched for microcontrollers (ESP32/ESP8266) for WLED compatibility and identified potential configurations for physical deployment. 
+		We also investigated Inkplate e-paper displays as a potential tool for static location visualization and label rendering. 
+		The sprint ended with a technical document summarizing the chosen tools and their rationale.
+	\subsubsection{Sprint 2}
+		Sprint 2 was centered on the development of the StockTree mobile application. 
+		We designed user flows for key functionalities: QR code scanning, viewing item details, and controlling LED indicators. 
+		Using Expo and React Native, we built the initial version of the app with a focus on modularity and clean UI/UX. 
+		Integration with InvenTree’s API was established to fetch live stock information, and functionality was added to trigger visual cues through HTTP requests sent to the WLED system. 
+		By the end of this sprint, the mobile application supported end-to-end item lookup and simple LED triggering.
+	\subsubsection{Sprint 3}
+		This sprint focused on extending InvenTree through a custom plugin capable of managing WLED instances and assigning LED ranges to stock locations. 
+		The plugin was designed to dynamically store information about WLED devices and associate them with InvenTree stock locations.
+		We built a plugin using the Locate Mixin~\cite{inventreeLocateMixin} provided by InvenTree to communicate with WLED controllers, allowing precise LED activation. 
+		During this sprint, we also fixed bugs identified in the mobile app from Sprint 2, particularly in the LED triggering flow and API communication handling.
+		We ensured that plugin logic could be reused for multiple devices and implemented a configuration format to store instance and LED mapping data.
+		Initial testing confirmed real-time interaction between the plugin and LED hardware.
+	\subsubsection{Sprint 4}
+		Sprint 4 aimed to connect all the individual components into a cohesive system. 
+		We implemented backend endpoints to allow the mobile app to trigger the endpoint on InvenTree that would activate the WLED plugin. 
+		A second integration task involved prototyping the Inkplate display, used as a static visual aid that could show stock location labels and QR codes.
+		In parallel, we fixed integration bugs from Sprint 3, such as edge cases in LED range assignment and inconsistencies in plugin behavior across WLED devices.
+		The mobile app, plugin, and hardware systems were validated in a unified test environment for the first time.
+	\subsubsection{Sprint 5}
+		The final sprint was dedicated to validating the entire system in a near-production environment. 
+		We conducted usability tests with users from the electronics lab to gather feedback on the application’s flow, LED responsiveness, and reliability of the QR-based location system. 
+		Based on this feedback, we made improvements to app performance, error handling, and LED timeout behavior. 
+		Additionally we created a demonstration video. This sprint concluded with the delivery of the final report, presentation to the client, and deployment of the system for continued use within the lab.
+
+
+
+
+
+
+	
+\section{Solution Development}
+
+\subsection{Requirements}
+
+% Identificar os requisitos funcionais e não funcionais relevantes e respectivas fontes, bem como restrições ao projeto.
+In this section we identify the relevant functional and non-functional requirements for the project along with its constraints.
+\subsubsection{Functional Requirements}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|c|p{12cm}|}
+\hline
+\textbf{ID} & \textbf{Requirement Description} \\
+\hline
+FR1 & The locating plugin should allow the configuration of the LEDs corresponding to each location. \\
+\hline
+FR2 & The locating plugin should allow the configuration and reconfiguration of a location's LEDs correspondence. \\
+\hline
+FR3 & The mobile app should allow users to manage stock of any item. \\
+\hline
+FR4 & The mobile app should allow the usage of the locating plugin. \\
+\hline
+FR5 & The mobile app should allow the users to search and view any information regarding an item or location. \\
+\hline
+FR6 & The mobile app should allow access to location information via a location QR code. \\
+\hline
+FR7 & The Inkplates should display the location name and a QR code identifying it. \\
+\hline
+FR8 & The mobile app should allow the management of item lists, grouping frequently searched-together items. \\
+\hline
+\end{tabular}
+\caption{Functional Requirements}
+\end{table}
+
+
+
+\subsubsection{Non-Functional Requirements}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|c|p{12cm}|}
+\hline
+\textbf{ID} & \textbf{Requirement Description} \\
+\hline
+NFR1 & The locating plugin should support a configurable cabinet size range, ensuring accurate positioning and performance regardless of size. \\
+\hline
+NFR2 & The locating plugin must use a modular architecture that supports dynamic layout configurations, enabling users to define and update the number, 
+		size, and spatial arrangement of cabinets without code changes. \\
+\hline
+NFR3 & The mobile app must allow different users to simultaneously check and update different items information.  \\
+\hline
+NFR4 & The mobile app should be functional on most modern mobile phones. \\
+\hline
+\end{tabular}
+\caption{Non-Functional Requirements}
+\end{table}
+
+\subsubsection{Constraints}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|c|p{12cm}|}
+\hline
+\textbf{ID} & \textbf{Constraint Description} \\
+\hline
+C1 & The project should be compatible with the previous Inventree system. \\
+\hline
+C2 & A poster describing the project implementation should be delivered by 6th of June 2025. \\
+\hline
+C3 & The project should be presented at the PI Projects Fair on 13th of June 2025. \\
+\hline
+C4 & The project report should be presented by 27th of June 2025. \\
+\hline
+C5 & The project should be finished by the end of the 2024/2025 2nd semester. \\
+\hline
+\end{tabular}
+\caption{Project Constraints}
+\end{table}
+
+
+\subsection{Architecture and used technologies}
+
+	This section presents the overall architecture of the developed solution, detailing the main technological components and the rationale behind their selection. The system is composed of three core elements: the mobile application, the Inventree locating plugin, and the Inkplate display device. Each component plays a crucial role in ensuring a seamless and efficient user experience, from item search to physical location guidance.
+
+	The architecture was designed with scalability and modularity in mind, allowing for easy adaptation to different warehouse sizes and configurations. The integration between hardware and software components posed several technical challenges, which were addressed through careful design choices and iterative problem-solving.
+	
+	The following subsections provide a detailed description of each component, the technologies employed, and the solutions implemented to overcome the main technical difficulties encountered during development.
+
+\subsubsection{External Technologies}
+	
+	After careful consideration of the requirements we decided to use WLED since it already provides a robust API~\cite{wledjsonapi} for controlling LED strips, which was essential for the visual guidance system and is easily installed on low-end hardware such as ESP32, which were used in this project. The Inkplate device was chosen for its ability to display static information and QR codes, making it an ideal candidate for our needs. The mobile app was developed to provide a user-friendly interface for interacting with the Inventree system and the LED guidance feature.
+	We use RESTful JSON APIs on ESP32-based microcontrollers (via WLED) to control LED strips remotely and reliably. This aligns with established IoT design principles described by MacLean, Gnanasivam \& Meade \cite{maclean2019foundations}, who emphasize standards-based interfaces in embedded networking.”
+
+\subsubsection{System Overview}
+We begin by presenting a high-level diagram of the system architecture in Figure \ref{fig:system-overview}, illustrating the interactions between the mobile app, the Inventree plugin, and the Inkplate device.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{system_overview}
+	\caption{System Architecture Overview}
+	\label{fig:system-overview}
+
+\end{figure}
+
+In addition to the high-level overview (Figure \ref{fig:system-overview}), we also provide a sequence diagram (Figure \ref{fig:sequence-diagram}) 
+for the most common use case of searching for an item, locating it, and updating its stock.
+%TODO o que é que acham do sequence diagram?
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{System_sequence_diagram}
+	\caption{System Architecture Overview}
+	\label{fig:sequence-diagram}
+
+	\iffalse
+	https://sequencediagram.org/ text
+
+		participant "++**User**++" as User
+		participant "++**Mobile_App**++" as Mobile_App
+		participant "++**Inventree**++" as Inventree
+		participant "++**Inventree_Plugin**++" as Inventree_Plugin
+		participant "++**LEDs**++" as LEDs
+		participant "++**Inkplate**++" as Inkplate
+
+		Mobile_App->User:<size:17>Present search page
+		User->Mobile_App:<size:17>Search for Item by name
+		Mobile_App->Inventree:<size:17>Query Item Info 
+		Inventree->Mobile_App:<size:17>Return Item info
+		Mobile_App->User:<size:17>Present item page
+		User->Mobile_App:<size:17>Use locate item feature
+		Mobile_App->Inventree:<size:17>Call Inventree API
+		Inventree->Inventree_Plugin:<size:17>Call Plugin
+		Inventree_Plugin->LEDs:<size:17>Turn on LEDs
+		LEDs->User:<size:17>Guide user to item location
+		Inventree_Plugin->LEDs:<size:17>Timed LED turn off
+		User->Mobile_App:<size:17>Scan Inkplate QR code
+		Mobile_App -> Inkplate:<size:17>Read QR code
+		Inkplate->Mobile_App:<size:17>Return location ID
+		Mobile_App->Inventree:<size:17>Query location info
+		Inventree->Mobile_App:<size:17>Return location info
+		Mobile_App->User:<size:17>Present location page
+		User->Mobile_App:<size:17>Update item Stock
+		Mobile_App->Inventree:<size:17>Update item Stock
+
+	\fi
+
+
+\end{figure}
+
+
+We focused on creating a circular flow of information between the mobile app, the Inventree plugin, and the Inkplate device. The mobile app serves as the user interface, allowing users (along with the Inventree app itself) to search for items and trigger the LED guidance system. The Inventree plugin manages the inventory data and communicates with the mobile app to provide real-time updates on item locations. The Inkplate device displays location information and QR codes, facilitating quick access to item details.
+
+\subsubsection{Mobile Application}
+
+The mobile application was implemented in React Native\cite{react_native}, leveraging the Expo framework\cite{expo} to achieve true cross-platform compatibility on both Android and iOS from a single codebase. Expo was selected to accelerate development, simplify build and deployment processes, and ensure a uniform user interface and behavior across devices.
+
+The application provides a comprehensive set of inventory management capabilities, users can find an item imformation by searching for its name,
+then review its details and use the Inventree plugin to locate it, if necessary it can also adjust the items stock, all this directly within the
+mobile app interface. QR code scanning is supported as well, allowing users to open the camera and jump straight to the page corresponding to a specific
+storage location.
+
+Following feedback from Fraunhofer personnel at the beginning of sprint 2, a category-based browsing mode was incorporated, enabling 
+items to be grouped and viewed by their classifications.
+
+Finally, a “My Lists” feature allows users to assemble and maintain personalized collections of items, ideal for organizing components 
+by project, thereby eliminating the need to repeat searches for frequently used sets.
+
+Data synchronization occurs through RESTful communication with the InvenTree backend, ensuring that all item and location information presented in the app remains up to date.
+
+The application’s navigation structure is depicted in figure \ref{fig:mobile-sitemap} where we present a sitemap of the mobile application, illustrating the main sections and their relationships.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{SiteMapStockTree}
+\caption{Mobile Application Navigation Structure}
+\label{fig:mobile-sitemap}
+\end{figure}
+
+\noindent The main navigation sections are described as follows:
+\begin{description}
+	\item[Explore:] Activates the device camera for QR code scanning and redirects to the corresponding location page.
+	\item[Locations:] Presents a hierarchical view of storage locations, including names, contents, and potential sublocations.
+	\item[Categories:] Lists item categories, enabling users to browse the inventory in a more organized way.
+	\item[Search:] Provides a keyword search interface for locating items by name.
+	\item[MyLists:] Allows the creation and management of user-defined item lists, streamlining access to project relevant components.
+	\item[Settings:] Offers configuration options for connecting to the InvenTree backend.
+\end{description}
+
+
+\subsubsection{Inventree Locating Plugin}
+We make use of a plugin-based architecture, which provides enhanced modularity and extensibility. Research on dynamic plugin architectures illustrates their benefits in enabling components to be added, removed, or replaced at runtime without disrupting the core system’s functionality \cite{chatley2005predictable}. Szyperski defines plugins as optional, loosely coupled components enhancing a system's flexibility and maintainability \cite{Szyperski_Gruntz_Murer_2009}.
+
+The plugin was developed in Python to ensure native compatibility with Inventree's Django-based architecture~\cite{inventreeDevelopingPlugins}. This approach enabled direct integration with the existing inventory management system while maintaining system stability and performance.
+
+The plugin's primary function is to map physical storage locations to LED indicators through a configurable interface. It implements a hierarchical 
+location system where parent locations (broader storage areas) are indicated with green LEDs, while child locations (specific item positions) use red 
+LEDs. This color-coded system provides immediate visual feedback for item localization within the warehouse environment.
+
+The implementation supports flexible hardware configurations, allowing assignment of one or two LED strips per location.
+In Figure~\ref{fig:scalability}, we present a topological view of a hypothetical warehouse with multiple shelves, each containing a set of LED strips demonstrating how the system can be expanded to accommodate larger storage areas. This modular approach reflects fundamental scalability principles, such as those outlined by Gorton~\cite{Gorton2022}, which emphasize the importance of designing systems that can efficiently handle increased loads by adapting their architecture, resources, or functionalities. The shelf 1 depicted in the figure would present an equivalent environment to the one used in the Fraunhofer lab, which, as seen in the figure, can be expanded by adding more LED strips to the longitudinal axis (e.g., LED Stripe 1) to identify a new part of the warehouse.
+The figure~\ref{fig:scalability_front} presents a front view of the final target location, showing how the LED strips are arranged to provide clear visual guidance to users.
+% TODO este paragrafo antes estava depois das figures mas o stor sublinhou por falta de referenciar as imagens isso por precaução troquei para cima.  
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{scalability}
+    \caption{Modular shelf architecture topological view}
+    \label{fig:scalability}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{scalability_front}
+    \caption{Target location front view}
+    \label{fig:scalability_front}
+\end{figure}
+
+
+
+\subsubsection{Inkplate Display Integration}
+The Inkplate devices were developed using C++ with the official Inkplate library~\cite{inkplateLibrary}, which provides a straightforward way to display static content. 
+
+QR codes were generated using Espressif Systems' library~\cite{EspressifSystemsLibrary}, which abstracts the underlying logic and simplifies the generation process.
+
+We chose Inkplate devices primarily due to their relatively low cost and low power consumption as frequent recharging would be a major inconvenience battery life was a key consideration.
+
+Initially, we implemented a version of the system in which each Inkplate would display the specific item stock within a drawer. However, this approach was ultimately discarded 
+due to two main concerns. First, maintaining a constant network connection would significantly reduce the device's battery life. 
+Second, after discussions with the Fraunhofer staff, we realized that most drawers contain multiple items, making a per-item stock display less practical.
+
+Instead, the devices were programmed to show the name of the storage location and a QRCode which links to the corresponding page in the mobile app. 
+This system allows users to easily identify a storage location by name and quickly access detailed information about its contents by scanning the QRCode.
+
+The result is a solution with long battery life—since the Inkplates enter deep sleep mode after initialization and an intuitive user experience which 
+enables fast navigation through the inventory system and is easy to maintain, as the Inkplates can be reprogrammed to display different information if needed.
+
+\subsection{Developed Solution}
+	%Apresentar a solução desenvolvida na ótica do utilizador, com ajuda de screenshots.
+
+	This section presents the developed solution through a user perspective, demonstrating how the system accomplishes its requirements.
+
+	\subsubsection{Inventree Locating Plugin}
+
+		The Locating Plugin is the backbone of our project, since it is responsible for visualy guiding users to an items storage.
+
+		\begin{description}
+			\item\textbf{LED Guidance:} Once a location is selected in the app, the plugin activates the corresponding LED strips to indicate the path to the item,
+				as we can see in figure \ref{fig:led_guidance} the green lights indicate a broader 'parent' storage and the red ones the specific desired location.
+
+				\begin{figure}[H]
+					\centering
+					\includegraphics[width=0.8\textwidth]{led_guidance}
+					\caption{LEDs indicate the item's physical location}
+					\label{fig:led_guidance}
+				\end{figure}
+
+			\item\textbf{Dynamic Configuration:} Each cabinet to LED correspondence can be dynamically assigned and reassigned through the plugin 
+			interface (figures \ref{fig:led_config} and \ref{fig:led_config2}), allowing flexibility for cabinet changes or expansions.
+
+				\begin{figure}[H]
+					\centering
+					\includegraphics[width=0.8\textwidth]{LEDsConfig1} 
+					\caption{Plugin interface allows new LED configuration}
+					\label{fig:led_config}
+				\end{figure}
+
+				\begin{figure}[H]
+					\centering
+					\includegraphics[width=0.8\textwidth]{LEDsConfig2}
+					\caption{Plugin interface allows LED reconfiguration}
+					\label{fig:led_config2}
+			\end{figure}
+		\end{description}
+		
+
+        \newpage
+	\subsubsection{Mobile App}
+		The mobile app is the biggest factor in easing the user experience since its responsible for allowing users to use the Inventree
+		functionalities through their mobile devices instead of the main computer.
+
+		\begin{description}
+        
+			\item \textbf{Search Page:} The app allows users to search for an item by entering part of its name or description as seen in figure \ref{fig:search_page}, offering live search suggestions and immediate results. This streamlines the process of accessing item information without having to navigate through multiple menus or physically search for it.
+                \vspace{2em}
+				\begin{figure}[H]
+					\centering
+					\includegraphics[width=0.5\textwidth]{SearchPage} 
+					\caption{Search Page}
+					\label{fig:search_page}
+				\end{figure}
+        \newpage
+			\item \textbf{Part Details Page:} The app allows the visualisation of an item's information, including its description and total stock.  It also displays the storage locations of the item and related information and allows users to locate said storage location and adjust the stock as seen in figure \ref{fig:item_page}. This page can be accessed from multiple points in the app, allowing users to quickly assess whether the item is available, where it is stored, and whether it meets their needs.
+                \vspace{4em}
+				\begin{figure}[H]
+					\centering
+					\includegraphics[width=0.5\textwidth]{itemPage} 
+					\caption{Part Details page}
+					\label{fig:item_page}
+				\end{figure}
+	\newpage
+			\item \textbf{Location Page:} The location screen, seen in figure \ref{fig:location_page}, provides users with a structured overview of a physical storage location. It includes the location's name, a list of its children locations (sublocations) and their information, and a list of all parts currently stored there. This is especially useful during stock audits or reorganizations, when laboratory personnel need to confirm the placement of items or identify empty locations. By mirroring the actual storage structure, the app helps users stay oriented and manage inventory more accurately.
+            
+            \vspace{4em}
+				\begin{figure}[H]
+					\centering
+					\includegraphics[width=0.5\textwidth]{LocationPage}
+					\caption{Location Page}
+					\label{fig:location_page}
+				\end{figure}
+        \newpage
+			\item \textbf{Stock Management:} The stock management functionality allows users to remove stock directly from their mobile device, as seen in figure \ref{fig:stock_management}. Thus, removing the hassle of having to notify the admin of a stock adjustment and the admin having to manually remove stock,  and achieving a virtual representation of the inventory that is up to date with the physical one.
+            \vspace{4em}
+				\begin{figure}[H]
+					\centering
+					\includegraphics[width=0.5\textwidth]{StockManagement} 
+					\caption{Stock Management}
+					\label{fig:stock_management}
+				\end{figure}
+        \newpage
+			\item \textbf{Item Lists:} The app allows users to create Item lists in order to have easy access to frequently searched together items 
+			as seen in figure \ref{fig:list_creation_access}.
+                The app allows users to create and manage custom item lists, enabling quick access to groups of parts that are frequently used together, as seen in figure \ref{fig:list_creation_access}. Through the 'My Lists' tab, users can save collections of items relevant to specific projects. By organizing items into named lists, users avoid redundant searches and reduce the chance of forgetting critical parts, improving task efficiency.
+                \vspace{4em}
+				\begin{figure}[H]
+				\centering
+				\begin{subfigure}{0.4\textwidth}
+					\centering
+					\includegraphics[width=\linewidth]{ListCreation} 
+					\caption{Crearing a new list}
+				\end{subfigure}
+				\hfill
+				\begin{subfigure}{0.4\textwidth}
+					\centering
+					\includegraphics[width=\linewidth]{ListAccess} 
+					\caption{Browsing items in a list}
+				\end{subfigure}
+				\caption{List Creation and Access}
+				\label{fig:list_creation_access}
+				\end{figure}
+				
+		\end{description}
+
+	\subsubsection{Inkplate Integration}
+
+		The use of Inkplates allows us to immediately identify each location and easily navigate to a location information page.
+
+		\begin{description}
+			\item\textbf{Location Identification:} The location name easily allows users to visually check if they found the correct storage location
+			as seen in figure \ref{fig:inkplate_example}.
+
+				\begin{figure}[H]
+					\centering
+					\includegraphics[width=0.8\textwidth]{InkplateExample} 
+					\caption{Inkplate with the location name and QRCode identifying it}
+					\label{fig:inkplate_example}
+				\end{figure}
+
+			\item\textbf{App Integration:} Through the mobile app integration we can access any location information by scanning 
+			its QRCode as seen in figures \ref{fig:scan_page} and \ref{fig:scan_page_modal}.
+
+				\begin{figure}[H]
+					\centering
+					\includegraphics[width=0.4\textwidth]{ScanPage} 
+					\caption{Scan page}
+					\label{fig:scan_page}
+				\end{figure}
+
+				\begin{figure}[H]
+				\centering
+				\begin{subfigure}{0.45\textwidth}
+					\centering
+					\includegraphics[width=\linewidth]{ScanPageModal} 
+					\caption{Scanning the location QRCode}
+				\end{subfigure}
+				\hfill
+				\begin{subfigure}{0.45\textwidth}
+					\centering
+					\includegraphics[width=\linewidth]{LocationPage2}
+					\caption{The respective location page}
+				\end{subfigure}
+				\caption{Redirecting to the location page by scanning the QRCode}
+				\label{fig:scan_page_modal}
+				\end{figure}
+
+		\end{description}
+
+
+\section{Validation}
+		%Descrição da validação da solução desenvolvida (por exemplo, resultados de avaliação experimental, testes efetuados, feedback de utilizadores ou especialistas, etc.).
+		The validation of the developed solution was conducted through a comprehensive approach encompassing 
+		three distinct phases: individual feature testing during development, integrated system testing, and prototype evaluation with Fraunhofer staff.
+
+		\subsection{Feature Testing During Development}
+			Each feature was rigorously tested during its development phase to ensure functionality and reliability.
+			This includes testing its behavior in sucessful scenarios, as well as edge cases.
+			For example, error messages were implemented to handle cases where the user attempts to access a location that does not exist 
+			or when it tries to create items with invalid data such as negative stock.
+			At the end of each development phase, the implemented feature was also shared with at least one other member of the group to ensure
+			intuitiveness and usability, allowing for early detection of potential issues and feedback incorporation. 
+
+		\subsection{Integrated System Testing}
+			Once all features were developed, the entire system was tested as a whole to ensure that all components worked together seamlessly.
+			This included retesting individual features and verifying the integration between the mobile app, the Inventree plugin, and the Inkplate devices.
+			We conducted tests to ensure that the LED guidance system correctly activated the appropriate LEDs based on user configuration, 
+			the Inkplate displayed accurate location information and QR codes and the mobile app correctly utilised both these resources.
+		
+		\subsection{Fraunhofer Staff Prototype Evaluation}
+			%TODO o stor disse para "Rescrever melhor esta parte explicando primeiro o cenario fissico e depois o caso demonstrado"
+			% Eu não sabia muito o que mudar então esta parte pode ser que tenha que ser revista.
+
+			After all components were integrated and tested, we presented the prototype to Bruno Lima, the project tutor and a group consisting of 
+			the Fraunhofer staff for evaluation, the staff included the product owner Filipe Sousa and head of connected things at Fraunhofer, 
+			Miguel Campos the Project Manager as well as the chief of the electrotecnic lab at Fraunhofer and José Costa a member of the electrotecnic lab.
+
+			The prototype consisted of a large cabinet featuring a 5 meter LED strip mounted horizontally and three 1 meter LED strips mounted vertically 
+			on internal cabinet divisons, each strip was connected to an ESP32, additionally a mobile phone running a develop build of the app was used
+			along with an Inkplate placed on one of the drawers displaying its information.
+
+			The demonstration consisted of the LEDs configuration for the drawer location, the usage of the mobile app to search and locate the 
+			drawer and the scanning of the Inkplate QRCode to access the drawer information and update the item stock. Everything happened as expected
+			during the demonstration and all the members of the staff where pleased with the final result.
+
+\section{Conclusions}
+
+\subsection{Achieved Results}
+	
+	%Sumariar os resultados alcançados e contribuições (em relação aos objetivos).
+ 	%No caso de trabalho em grupo, clarificar as contribuições individuais, em termos qualitativos e quantitativos (percentagem).
+
+	We consider the project a success, as we were able to meet all the objectives and deliver a functional solution that significantly improves 
+	the user experience in locating items within the Fraunhofer lab.
+
+	\begin{description}
+		\item \textbf{Objective~\ref{obj:ease_locating}} - The challenge of eliminating the hassle created by the disconnection from the InvenTree digital
+		 and the real world physical representations was achieved by the creation of the Inventree plugin wich through the use of LEDs allows users
+		to identify quickly where items are physically stored.
+
+		\item \textbf{Objective~\ref{obj:ease_access}} - The isse of dependancy on a central computer was resolved by the creation of the mobile app, 
+			which allows users to access items information and locate them in a more accessible and scalable way.
+
+		\item \textbf{Objective~\ref{obj:remote_stock_management}} - The need remote item stock management was also fulfilled by the mobile app,
+			which allows users to update item quantities from anywhere.	
+	\end{description}
+
+	\subsubsection{Contributions}
+		\begin{description} %TODO add percentages
+			\item[\textbf{Gonçalo Moreira:}] - Mobile app development (25\%)
+			\item[\textbf{Micaela Albino:}] - Mobile app development (25\%)
+			\item[\textbf{Pedro Oliveira:}] - Inkplate programming and app integration (25\%)
+			\item[\textbf{Rui Borges:}]  - Inventree location plugin development (25\%)
+	\end{description}
+
+
+\subsection{Learned Lessons}
+        %Refletir sobre as lições aprendidas (tendo em conta os objetivos de aprendizagem).
+	Overall, the development of this project allowed us to gain hands-on experience by applying theoretical knowledge to a real-world problem.
+    
+    The main difference we found between this project and our previous academic works was the work philosophy, while academic projects normally
+	focus on practical application of previously learned concepts, in this case we were presented with a problem for which we
+	had to engineer a solution using several unfamiliar tools and technologies, forcing us to quickly learn how to 
+	work with them by leveraging our knowledge of similar tools and applying our engineering skills, thereby gaining experience in 
+	a real world engineering environment.  
+	
+    Another key difference from this project to our previous ones was the need to communicate with the client and learn how keeping the end user 
+	in mind throughout the development process facilitates the creation of a system that attends to the user's frustrations and needs, the weekly meetings
+	and progress tracking encouraged our iterative development approach, simulating the dynamics of a real work environment, additionally the experience
+	of presenting our project to an audience unfamiliar with it introduced us to the concept of software as a product, emphasizing the importance 
+	of building a system that isn't only functional, but also understandable.
+
+	Finally, we would also like to highlight the soft skills we developed during the project, namely teamwork and communication both within the group
+	to better divide tasks and responsibilities as well as with the Fraunhofer staff to better understand their needs and expectations in order to guide
+	the project development accordingly. This experience has also been invaluable in enhancing our problem-solving and Time Management skills, as the project
+	was developed alongside our regular classes, requiring us to balance academic and project commitment effectively, even especially considering our initial
+	unfamiliarity with the technologies used, mimicking the real-world challenges where often developers have to learn new tools and technologies on the fly.
+
+
+\subsection{Future Work} 
+	%Ideias de melhorias e trabalho futuro.
+	For future development suggestions, we propose enhancing the accessibility of the LED system for potential users with visual impairments by adding 
+	a color selection option to the plugin, allowing users with color blindness to choose a color that is more suitable for them. Additionally, incorporating a 
+	blinking effect to make the LEDs more visible, and potentially a sound effect as well, could also improve usability.
+    
+    Another significant improvement would be the implementation of a dynamic light tracing system. Instead of illuminating only the final location and its parents, this feature would create a progressive visual path from the user's starting point to the desired storage location by sequentially activating LEDs along the route.
+
+    In another scenario, if we were to apply the system in more complex environments like large or multi-aisle warehouses, we would need to improve its scalability and usability. One key enhancement involves supporting multiple users simultaneously. This would require a more advanced LED allocation and scheduling mechanism to prevent conflicting guidance signals and ensure that concurrent paths remain clearly distinguishable. A potential approach would be time-slicing LED activations or assigning distinct colors or patterns to different users.  This would enable more intuitive navigation and reduce the likelihood of misinterpretation or disorientation during item retrieval.
+ %No bibliography needed since there are no citations
+\bibliographystyle{plain}
+\bibliography{refs}
+%TODO se calhar adicionar References aos livros da bibliografia da cadeira já que ele disse que precisavamos de mais referencias bibliograficas principalmentes coisas que não sejam links, tmb disse para veer no google sholar. 
+\end{document}
